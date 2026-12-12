@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0e17" />
+    <title>天小天 · 消防语音助手</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>天小天</h1>
+            <p id="modelName">消防语音助手</p>
+          </div>
+        </div>
+        <div class="status" id="status" data-state="idle">
+          <span class="dot"></span>
+          <span id="statusText">未连接</span>
+        </div>
+      </header>
+
+      <section class="visual">
+        <button class="orb" id="orb" aria-label="开始对话" title="开始对话">
+          <span class="orb-ring"></span>
+          <span class="orb-ring ring-2"></span>
+          <span class="orb-core">
+            <svg class="icon-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
+            </svg>
+            <svg class="icon-stop" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="7" y="7" width="10" height="10" rx="2" />
+            </svg>
+          </span>
+        </button>
+        <div class="level" aria-hidden="true"><span id="levelBar"></span></div>
+        <p class="hint" id="hint">点击麦克风，开始和天小天对话</p>
+      </section>
+
+      <section class="transcript" id="transcript" aria-live="polite">
+        <div class="empty" id="empty">
+          <p>消防安全语音助手</p>
+          <span>可以问我火灾预防、器材使用、逃生自救或消防演练，随时可以打断我。</span>
+        </div>
+      </section>
+
+      <footer class="controls">
+        <button class="primary" id="micBtn">
+          <span id="micBtnLabel">开始对话</span>
+        </button>
+        <button class="ghost" id="clearBtn" title="清空对话">清空</button>
+        <button class="ghost" id="settingsBtn" title="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+          </svg>
+        </button>
+      </footer>
+    </main>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <aside class="drawer" id="drawer" hidden>
+      <div class="drawer-head">
+        <h2>会话设置</h2>
+        <button class="icon-btn" id="closeDrawer" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+
+      <label class="field">
+        <span>音色</span>
+        <select id="voiceSelect">
+          <option value="longanfengyue_v3.1">龙安风悦 v3.1（女·天气预报播报）</option>
+          <option value="wenhuaiqing_v3.1">温怀清 v3.1（女·新闻播报）</option>
+          <option value="xuyanchu_v3.1">许言初 v3.1（女·沉稳播报）</option>
+          <option value="longjing_v3.1">龙婧 v3.1（女·质感播报）</option>
+          <option value="longanlingxin_v3.1">龙安灵心 v3.1（女·温柔）</option>
+          <option value="longanqian_v3.1">龙安倩 v3.1（女·默认）</option>
+          <option value="xunanchuan_v3.1">许南川 v3.1（男）</option>
+        </select>
+        <div class="voice-samples">
+          <span>天气播报试听</span>
+          <a href="/samples/fengyue.wav" target="_blank" rel="noopener">风悦</a>
+          <a href="/samples/huaiqing.wav" target="_blank" rel="noopener">怀清</a>
+          <a href="/samples/yanchu.wav" target="_blank" rel="noopener">言初</a>
+          <a href="/samples/longjing.wav" target="_blank" rel="noopener">龙婧</a>
+        </div>
+        <small>音色在连接建立后的第一次配置生效，切换后需重新开始对话。</small>
+      </label>
+
+      <label class="field">
+        <span>轮次检测</span>
+        <select id="turnSelect">
+          <option value="smart_turn_v2">智能轮次 v2（推荐，抗噪）</option>
+          <option value="smart_turn">智能轮次</option>
+          <option value="server_vad">声学 VAD</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>语速 <b id="speechRateVal">1.0×</b></span>
+        <input type="range" id="speechRate" min="0.5" max="2" step="0.1" value="1" />
+      </label>
+
+      <label class="field">
+        <span>系统指令</span>
+        <textarea id="instructions" rows="6" spellcheck="false"></textarea>
+      </label>
+
+      <button class="primary small" id="applyBtn">应用设置</button>
+      <p class="note">指令、语速、轮次检测修改后会立即同步到当前会话。</p>
+    </aside>
+
+    <div class="toast" id="toast" role="alert" hidden></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

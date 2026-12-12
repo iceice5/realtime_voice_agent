@@ -1,0 +1,12 @@
+[project]
+name = "qwen-realtime-voice-assistant"
+version = "0.1.0"
+description = "基于阿里百炼 qwen-audio-3.1-realtime-flash 的实时语音助手"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi>=0.168.0",
+    "uvicorn[standard]>=0.56.0",
+    "websockets>=17.4",
+    "python-dotenv>=1.2.4",
+]

@@ -1,0 +1,241 @@
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_emergency_guidance",
+        "description": "当用户描述正在发生的火灾、冒烟、燃气泄漏、人员被困或烧伤时调用，返回按优先级排序的应急处置步骤和是否需要立即拨打119。一般性防火知识问答不要调用。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scenario": {
+              "type": "string",
+              "enum": [
+                "kitchen_oil_fire",
+                "electrical_fire",
+                "gas_leak",
+                "building_fire",
+                "vehicle_fire",
+                "wildfire",
+                "burn_injury",
+                "other"
+              ],
+              "description": "事故场景；无法判断时使用 other。"
+            },
+            "location": {
+              "type": "string",
+              "enum": [
+                "home_kitchen",
+                "home_other",
+                "office",
+                "high_rise",
+                "basement",
+                "vehicle",
+                "outdoor",
+                "other"
+              ],
+              "description": "事故发生的环境，可选。"
+            },
+            "people_at_risk": {
+              "type": "boolean",
+              "description": "是否有人被困、行动不便或受伤；不确定时省略。"
+            },
+            "smoke_heavy": {
+              "type": "boolean",
+              "description": "现场是否已有大量浓烟。"
+            },
+            "details": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "用户补充的关键信息，如火势大小、燃烧物、是否已断电。不要包含姓名、电话或详细地址。"
+            }
+          },
+          "required": [
+            "scenario"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_equipment_guide",
+        "description": "当用户询问灭火器、灭火毯、消火栓、逃生面罩等消防器材的选择、使用步骤、检查维护或适用火灾类型时调用。纯理论定义类问题不要调用。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "equipment": {
+              "type": "string",
+              "enum": [
+                "fire_extinguisher",
+                "fire_blanket",
+                "fire_hydrant",
+                "smoke_detector",
+                "escape_mask",
+                "escape_ladder",
+                "sprinkler",
+                "emergency_light",
+                "other"
+              ],
+              "description": "器材类型。"
+            },
+            "fire_class": {
+              "type": "string",
+              "enum": [
+                "a_solid",
+                "b_liquid",
+                "c_gas",
+                "d_metal",
+                "e_electrical",
+                "f_cooking_oil",
+                "unknown"
+              ],
+              "description": "火灾类型：A固体、B液体、C气体、D金属、E带电、F烹饪油脂；不确定用 unknown。"
+            },
+            "context": {
+              "type": "string",
+              "enum": [
+                "home",
+                "office",
+                "vehicle",
+                "outdoor",
+                "other"
+              ],
+              "description": "使用场景，可选。"
+            }
+          },
+          "required": [
+            "equipment"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "run_hazard_checklist",
+        "description": "当用户想排查某个场所的火灾隐患时调用，返回按风险等级排序的检查项和整改建议。不用于正在发生的火灾。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "area": {
+              "type": "string",
+              "enum": [
+                "kitchen",
+                "living_room",
+                "bedroom",
+                "balcony",
+                "office",
+                "shop",
+                "warehouse",
+                "factory",
+                "e_bike_area",
+                "high_rise_floor",
+                "other"
+              ],
+              "description": "要排查的区域或场所。"
+            },
+            "focus": {
+              "type": "string",
+              "enum": [
+                "electrical",
+                "gas",
+                "flammable",
+                "escape_route",
+                "equipment",
+                "general"
+              ],
+              "description": "排查重点，可选；未指定时用 general。"
+            },
+            "max_items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8,
+              "default": 5,
+              "description": "返回的检查项数量上限，默认 5。"
+            }
+          },
+          "required": [
+            "area"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_drill_plan",
+        "description": "当用户要求制定消防演练、应急疏散演练或培训方案时调用，返回分阶段流程、角色分工和演练检查清单。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scene": {
+              "type": "string",
+              "enum": [
+                "home",
+                "office",
+                "school",
+                "factory",
+                "warehouse",
+                "mall",
+                "other"
+              ],
+              "description": "演练场景。"
+            },
+            "participants": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000,
+              "description": "参与人数，可选。"
+            },
+            "duration_min": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 180,
+              "description": "计划时长（分钟），可选。"
+            },
+            "focus": {
+              "type": "string",
+              "enum": [
+                "evacuation",
+                "initial_response",
+                "equipment",
+                "communication",
+                "general"
+              ],
+              "description": "演练重点，可选。"
+            }
+          },
+          "required": [
+            "scene"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_realtime_weather",
+        "description": "查询指定城市当前的实时天气，包括天气现象、气温、体感温度、湿度、风向风速和降水，并给出户外火险参考。用户问“现在天气”“实时天气”“外面冷不冷”“有没有下雨”时调用。只查当前实况，不提供未来天气预报。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "城市名，例如北京、杭州、成都。"
+            },
+            "region": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "省、州或地区，用于区分同名城市，可选。"
+            }
+          },
+          "required": [
+            "city"
+          ]
+        }
+      }
+    }
+  ]
+}
